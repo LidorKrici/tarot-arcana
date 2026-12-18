@@ -1,0 +1,445 @@
+/* ---------- Tarot card ---------- */
+
+.tcard {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 600 / 1030;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.tcard-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.tcard-front,
+.tcard-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 4.6cqw;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px oklch(0.83 0.105 86 / 0.55), var(--shadow-card);
+}
+
+.tcard-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tcard[data-reversed='true'] .tcard-front img {
+  transform: rotate(180deg);
+}
+
+.tcard-back {
+  transform: rotateY(180deg);
+}
+
+.back-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The moving highlight on a tilted card. */
+.tcard-sheen {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(closest-side, oklch(1 0 0 / 0.34), transparent 70%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tcard[data-tilt='true'] .tcard-front,
+.tcard[data-tilt='true'] .tcard-back {
+  box-shadow: 0 0 0 1.5px oklch(0.83 0.105 86 / 0.75), 0 0 70px -10px var(--glow), var(--shadow-card);
+}
+
+button.tcard-btn {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  perspective: 900px;
+  transition: transform var(--t-med) var(--ease-out), filter var(--t-med) var(--ease-out);
+}
+
+@media (hover: hover) {
+  button.tcard-btn:hover {
+    transform: translateY(-6px);
+    filter: drop-shadow(0 0 22px var(--glow));
+  }
+}
+
+button.tcard-btn:active {
+  transform: scale(0.97);
+}
+
+/* ---------- Card grid (library, picker) ---------- */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--s-6) var(--s-4);
+  perspective: 1400px;
+}
+
+@media (min-width: 700px) {
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--s-7) var(--s-5);
+  }
+}
+
+.card-tile {
+  display: grid;
+  gap: var(--s-3);
+  text-align: center;
+}
+
+.card-tile-name {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+:lang(en) .card-tile-name {
+  font-family: var(--font-latin);
+  font-weight: 500;
+}
+
+.card-tile-sub {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+  gap: var(--s-4) var(--s-3);
+}
+
+.picker-grid .card-tile {
+  gap: var(--s-2);
+}
+
+.picker-grid .card-tile-name {
+  font-size: 0.84rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.picker-grid [aria-disabled='true'] {
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+/* ---------- Spread board: the reading cloth ---------- */
+
+.board-scroll {
+  overflow-x: auto;
+  margin-inline: calc(var(--s-4) * -1);
+  padding: var(--s-4);
+  scrollbar-width: thin;
+}
+
+.board {
+  position: relative;
+  width: 100%;
+  border-radius: 20px;
+  background:
+    radial-gradient(60% 60% at 50% 50%, oklch(0.83 0.105 86 / 0.09), transparent 70%),
+    linear-gradient(160deg, var(--surface-2), var(--surface) 60%);
+  box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 0 0 7px var(--bg), inset 0 0 0 8px var(--line), var(--shadow-card);
+  perspective: 1600px;
+  /* Spread geometry is physical: the same picture in both writing directions. */
+  direction: ltr;
+}
+
+/* An engraved circle on the cloth, behind the cards. */
+.board::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 76%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  outline: 1px solid var(--line);
+  outline-offset: 10px;
+  pointer-events: none;
+}
+
+.board-slot {
+  position: absolute;
+  translate: -50% -50%;
+  transform-style: preserve-3d;
+}
+
+.board-slot[data-rotated='true'] {
+  rotate: 90deg;
+}
+
+.board-empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 600 / 1030;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.6vw, 1.7rem);
+  background: oklch(0.83 0.105 86 / 0.04);
+  transition: border-color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out), box-shadow var(--t-med) var(--ease-out);
+}
+
+button.board-empty:hover,
+.board-slot[data-active='true'] .board-empty {
+  border-style: solid;
+  border-color: var(--gold);
+  background: var(--accent-soft);
+  box-shadow: 0 0 26px -4px var(--glow);
+}
+
+.board-num {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 2px 6px oklch(0 0 0 / 0.45);
+}
+
+.board-slot[data-rotated='true'] .board-num {
+  rotate: -90deg;
+}
+
+.board-slot[data-active='true'] .tcard-front {
+  box-shadow: 0 0 0 2px var(--gold), 0 0 34px var(--glow), var(--shadow-card);
+}
+
+/* ---------- Position list (under a board) ---------- */
+
+.pos-list {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+.pos-item {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: var(--s-5);
+  padding: var(--s-6) 0;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+
+@media (min-width: 700px) {
+  .pos-item {
+    grid-template-columns: 112px 1fr;
+    gap: var(--s-6);
+  }
+}
+
+.pos-label {
+  font-size: var(--fs-sm);
+  color: var(--gold-text);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.pos-item h4 {
+  margin: 4px 0 var(--s-2);
+}
+
+/* ---------- Premium gate ---------- */
+
+.gate {
+  position: relative;
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+  padding: var(--s-7) var(--s-6);
+  border-radius: var(--r-lg);
+  background: linear-gradient(160deg, var(--surface-2), var(--surface) 60%);
+  box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 0 0 6px var(--bg), inset 0 0 0 7px var(--line), var(--shadow-card);
+}
+
+.gate-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  box-shadow: 0 0 30px var(--glow);
+}
+
+/* ---------- Keyword rows ---------- */
+
+.kw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.kw li {
+  padding: 4px 14px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+/* ---------- Progress ---------- */
+
+.meter {
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  background: var(--gold-grad);
+  border-radius: inherit;
+  box-shadow: 0 0 12px var(--glow);
+  transition: width 700ms var(--ease-out);
+}
+
+/* ---------- Spinner ---------- */
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in oklch, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Moon ---------- */
+
+.moon-dark {
+  fill: oklch(0.83 0.105 86 / 0.1);
+}
+
+.moon-lit {
+  fill: var(--gold-hi);
+}
+
+.moon-rim {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3;
+}
+
+/* ---------- Armillary sphere ---------- */
+
+.armillary {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.arm-dial {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.6;
+}
+
+.arm-tilt {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.arm-tilt-1 {
+  inset: 9%;
+  transform: rotateX(68deg) rotateY(18deg);
+}
+
+.arm-tilt-2 {
+  inset: 16%;
+  transform: rotateX(64deg) rotateY(-34deg);
+}
+
+.arm-tilt-3 {
+  inset: 3%;
+  transform: rotateX(76deg) rotateY(52deg);
+}
+
+.arm-orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 0 18px -2px var(--glow), inset 0 0 18px -2px var(--glow);
+  transform-style: preserve-3d;
+}
+
+.arm-body {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, oklch(0.97 0.05 92), oklch(0.72 0.12 80));
+  box-shadow: 0 0 18px 4px var(--glow);
+}
+
+.arm-body-moon {
+  top: auto;
+  bottom: -6px;
+  width: 11px;
+  height: 11px;
+  margin-left: -5px;
+  background: radial-gradient(circle at 35% 35%, oklch(0.98 0.01 250), oklch(0.72 0.03 250));
+  box-shadow: 0 0 14px 3px oklch(0.85 0.03 250 / 0.5);
+}
+
+.arm-body-small {
+  left: 14%;
+  top: 14%;
+  width: 7px;
+  height: 7px;
+  margin: 0;
+}
