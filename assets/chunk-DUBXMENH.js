@@ -1,0 +1,1 @@
+import{c as p}from"/tarot-arcana/assets/chunk-BR7LJGQG.js";import"/tarot-arcana/assets/chunk-XQKJTES3.js";var o=p("App",{web:()=>import("/tarot-arcana/assets/chunk-NOVMNAL5.js").then(e=>new e.AppWeb)});export{o as App};

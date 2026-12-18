@@ -1,0 +1,1 @@
+var a={name:{he:"\u05D8\u05D0\u05E8\u05D5\u05D8 \u05D0\u05E8\u05E7\u05E0\u05D4",en:"Tarot Arcana"},appId:"app.tarotarcana",site:"https://tarotarcana.app",supportEmail:"support@tarotarcana.app",freeAiReadings:3};export{a};
